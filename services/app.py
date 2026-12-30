@@ -12,6 +12,7 @@ import httpx
 import uvicorn
 from fastapi import FastAPI, Header, HTTPException
 
+from services.faults import Faults, Switch
 from services.telemetry import Telemetry
 from src.config import load_settings
 
@@ -19,10 +20,11 @@ PORTS = {"gateway": 8000, "orders": 8001, "inventory": 8002, "payments": 8003}
 CALLS = {"gateway": ["orders"], "orders": ["inventory", "payments"]}
 
 
-def create_app(name: str, data_dir: Path | None = None) -> FastAPI:
+def create_app(name: str, data_dir: Path | None = None, noise: float = 0.0) -> FastAPI:
     settings = load_settings()
     telemetry = Telemetry(name, (data_dir or settings.data_dir) / "telemetry")
     client = httpx.AsyncClient(timeout=2.0, trust_env=False)
+    faults = Faults(noise)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -37,6 +39,11 @@ def create_app(name: str, data_dir: Path | None = None) -> FastAPI:
     def health() -> dict[str, str]:
         return {"status": "ok"}
 
+    @app.post("/_control")
+    def control(switch: Switch) -> dict[str, bool]:
+        faults.set(switch)
+        return {"ok": True}
+
     @app.get("/work")
     async def work(
         x_trace_id: str | None = Header(default=None),
@@ -48,10 +55,18 @@ def create_app(name: str, data_dir: Path | None = None) -> FastAPI:
         ok = False
         downstream = []
         try:
+            try:
+                await faults.apply()
+            except RuntimeError as error:
+                telemetry.write(
+                    "logs",
+                    {"level": "ERROR", "trace_id": trace_id, "message": "request failed"},
+                )
+                raise HTTPException(500, "internal error") from error
             for target in CALLS.get(name, []):
                 try:
                     response = await client.get(
-                        f"http://127.0.0.1:{PORTS[target]}/work",
+                        f"http://127.0.0.1:{faults.port(PORTS[target])}/work",
                         headers={"x-trace-id": trace_id, "x-span-id": span_id},
                     )
                     response.raise_for_status()
@@ -76,4 +91,6 @@ def create_app(name: str, data_dir: Path | None = None) -> FastAPI:
 
 if __name__ == "__main__":
     service = sys.argv[1]
-    uvicorn.run(create_app(service), host="127.0.0.1", port=PORTS[service], log_level="warning")
+    folder = Path(sys.argv[2]) if len(sys.argv) > 2 else None
+    app = create_app(service, folder, noise=0.005)  # 0.5% random background errors
+    uvicorn.run(app, host="127.0.0.1", port=PORTS[service], log_level="warning")

@@ -1,5 +1,3 @@
-"""Start all services and restart any that stop answering. Ctrl+C stops everything."""
-
 import subprocess
 import sys
 import time
@@ -9,8 +7,8 @@ import httpx
 from services.app import PORTS
 
 
-def start(name: str) -> subprocess.Popen:
-    return subprocess.Popen([sys.executable, "-m", "services.app", name])
+def start(name: str, *args: str) -> subprocess.Popen:
+    return subprocess.Popen([sys.executable, "-m", "services.app", name, *args])
 
 
 def is_healthy(name: str) -> bool:

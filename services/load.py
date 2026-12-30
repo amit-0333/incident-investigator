@@ -1,6 +1,7 @@
 """Sends requests to the gateway until you press Ctrl+C."""
 
 import random
+import sys
 import time
 
 import httpx
@@ -8,7 +9,7 @@ import httpx
 from services.app import PORTS
 
 
-def main() -> None:
+def main(max_delay: float = 0.2) -> None:
     url = f"http://127.0.0.1:{PORTS['gateway']}/work"
     sent = failed = 0
     with httpx.Client(timeout=5.0, trust_env=False) as client:
@@ -21,10 +22,10 @@ def main() -> None:
                 sent += 1
                 if sent % 50 == 0:
                     print(f"sent={sent} failed={failed}")
-                time.sleep(random.uniform(0.05, 0.2))
+                time.sleep(random.uniform(0.05, max_delay))
         except KeyboardInterrupt:
             print(f"stopped: sent={sent} failed={failed}")
 
 
 if __name__ == "__main__":
-    main()
+    main(float(sys.argv[1]) if len(sys.argv) > 1 else 0.2)
