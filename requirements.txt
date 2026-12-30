@@ -10,3 +10,5 @@ scikit-learn>=1.9
 lightgbm>=4.7
 mlflow>=3.19
 joblib
+python-dotenv
+langgraph
