@@ -1,0 +1,2 @@
+data_dir = "data"
+metric_interval_seconds = 2
