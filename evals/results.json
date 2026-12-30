@@ -1,0 +1,30 @@
+{
+  "rules": {
+    "right service": "21 of 22",
+    "right cause": "20 of 22",
+    "no fault right": "3 of 3",
+    "fully right": "23 of 25",
+    "confident but wrong": "2 of 25"
+  },
+  "llm only": {
+    "right service": "11 of 22",
+    "right cause": "7 of 22",
+    "no fault right": "3 of 3",
+    "fully right": "9 of 25",
+    "confident but wrong": "16 of 25"
+  },
+  "ml only": {
+    "right service": "22 of 22",
+    "right cause": "22 of 22",
+    "no fault right": "3 of 3",
+    "fully right": "25 of 25",
+    "confident but wrong": "0 of 25"
+  },
+  "ml + llm": {
+    "right service": "12 of 22",
+    "right cause": "8 of 22",
+    "no fault right": "3 of 3",
+    "fully right": "11 of 25",
+    "confident but wrong": "14 of 25"
+  }
+}
