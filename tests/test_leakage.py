@@ -18,7 +18,7 @@ MESSAGE = re.compile(
 
 
 def test_no_fault_information_in_telemetry() -> None:
-    files = list(load_settings().data_dir.glob("incidents/*/telemetry/*.jsonl"))
+    files = list(load_settings().data_dir.glob("**/incidents/*/telemetry/*.jsonl"))
     if not files:
         pytest.skip("no incidents collected yet")
     for file in files:

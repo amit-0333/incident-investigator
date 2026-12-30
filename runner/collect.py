@@ -1,5 +1,3 @@
-"""Collect incidents one by one. Safe to stop with Ctrl+C and start again."""
-
 import json
 import random
 import shutil
@@ -19,17 +17,28 @@ FAULT_SECONDS, RECOVERY_SECONDS = 60, 20
 NORMAL_SECONDS = (30, 50)  # random, so the fault never starts at a fixed time
 
 
-def make_plan(seed: int = 1) -> list[dict]:
-    """4 incidents of each fault and 6 with no fault, in random order."""
-    rng = random.Random(seed)
-    plan = []
-    for kind in KINDS * 4 + ["off"] * 6:
-        targets = list(CALLS) if kind == "config" else list(PORTS)
-        plan.append(
-            {"kind": kind, "target": rng.choice(targets), "strength": rng.uniform(0.4, 1.0)}
-        )
+def make_fault(rng: random.Random, kind: str) -> dict:
+    targets = list(CALLS) if kind == "config" else list(PORTS)
+    return {"kind": kind, "target": rng.choice(targets), "strength": rng.uniform(0.4, 1.0)}
+
+
+def first_plan() -> list[dict]:
+    """The original 30 incidents. Do not change: they are already collected."""
+    rng = random.Random(1)
+    plan = [make_fault(rng, kind) for kind in KINDS * 4 + ["off"] * 6]
     rng.shuffle(plan)
     return plan
+
+
+def mixed_plan(count: int, seed: int) -> list[dict]:
+    """Blocks with every kind once, so stopping early still gives a fair mix."""
+    rng = random.Random(seed)
+    plan = []
+    while len(plan) < count:
+        block = [make_fault(rng, kind) for kind in [*KINDS, "off"]]
+        rng.shuffle(block)
+        plan += block
+    return plan[:count]
 
 
 def switch(target: str, kind: str, strength: float = 0.0) -> None:
@@ -108,15 +117,20 @@ def run_incident(folder: Path, fault: dict) -> dict:
                 process.wait()
 
 
-def main(limit: int) -> None:
+def main(split: str, limit: int) -> None:
     if any(is_healthy(name) for name in PORTS):
         sys.exit("Services are already running. Stop runner.run first.")
     data_dir = load_settings().data_dir
+    if split == "train":
+        plan, first_number = first_plan() + mixed_plan(45, seed=2), 0
+    else:
+        data_dir = data_dir / "holdout"  # used only for the final evaluation
+        plan, first_number = mixed_plan(25, seed=3), 75
     truth_dir = data_dir / "truth"  # answers live apart from what models may read
     truth_dir.mkdir(parents=True, exist_ok=True)
 
     collected = 0
-    for number, fault in enumerate(make_plan()):
+    for number, fault in enumerate(plan, start=first_number):
         incident = f"inc_{number:03d}"
         truth_file = truth_dir / f"{incident}.json"
         if truth_file.exists():
@@ -129,11 +143,13 @@ def main(limit: int) -> None:
         truth = run_incident(folder, fault)
         truth_file.write_text(json.dumps(truth))  # written last: marks it as done
         collected += 1
-    print(f"done: {len(list(truth_dir.glob('inc_*.json')))} of 30 saved")
+    print(f"{split}: {len(list(truth_dir.glob('inc_*.json')))} of {len(plan)} saved")
 
 
 if __name__ == "__main__":
+    if len(sys.argv) < 2 or sys.argv[1] not in ["train", "test"]:
+        sys.exit("Use: python -m runner.collect train|test [how many]")
     try:
-        main(int(sys.argv[1]) if len(sys.argv) > 1 else 30)
+        main(sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 100)
     except KeyboardInterrupt:
         print("stopped. Run again to continue.")
