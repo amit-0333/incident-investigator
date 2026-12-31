@@ -31,6 +31,13 @@ If the explanation fails the check twice, it is rejected and the model's decisio
 
 Latency, errors, crash, CPU load, memory leak and bad config, plus incidents with no fault. Random traffic, background errors and harmless deploys add noise.
 
+## Live demo
+
+A service is crashed while the system runs, then detected and diagnosed (4× speed).
+
+![Live demo](docs/images/demo.gif)
+
+
 ## Results
 
 100 incidents: 75 for training and 25 held out, collected in separate runs.
