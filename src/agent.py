@@ -14,6 +14,7 @@ from src.features import STEP, WINDOW, features_at, load_incident
 from src.llm import LLM
 from src.rank import diagnose
 from src.report import check_answer
+from src.sources import sources
 
 # Used only by the evaluation scripts, where the LLM decides.
 PROMPT = """You are investigating an incident. gateway calls orders, which calls
@@ -128,7 +129,8 @@ def build_graph(llm, model: dict, detector: dict):
         except ValueError as error:
             rejected = {**decided, "note": "LLM explanation rejected"}
             return {"error": str(error), "report": rejected if state["attempts"] >= 2 else {}}
-        cited = {key: state["evidence"][key] for key in report.evidence}
+        refs = sources(state["rows"], ml["ranking"][:3], state["folder"].name)
+        cited = {k: {"fact": state["evidence"][k], "source": refs[k]} for k in report.evidence}
         # The model's decision always wins over whatever the LLM wrote.
         return {"report": {**report.model_dump(), "evidence": cited, **decided}}
 
