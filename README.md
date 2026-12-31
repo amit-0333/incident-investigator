@@ -129,8 +129,7 @@ python -m evals.gate models\bad.joblib         # should say BLOCKED
 ```
 
 ## Docs
-[Architecture](docs/ARCHITECTURE.md) · [Workflow](docs/WORKFLOW.md) · [File guide](docs/FILES.md)
-
+[Architecture](docs/ARCHITECTURE.md) · [Workflow](docs/WORKFLOW.md) · [File guide](docs/FILES.md) · [Failure analysis](docs/FAILURES.md)
 
 ## Stack
 

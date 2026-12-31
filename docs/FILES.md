@@ -13,6 +13,7 @@
 | `predict.py` | Quick prediction for one incident |
 | `llm.py` | LLM calls with retry, cache and call limit |
 | `report.py` | Report format and evidence check |
+| `sources.py` | Says which file and time window each evidence item came from |
 | `agent.py` | LangGraph investigation flow |
 | `guide.py` | Prompt guide used in the tuning experiment |
 | `api.py` | Investigate and approve endpoints |
@@ -39,6 +40,7 @@
 | `detect.py` | Compares the two detectors |
 | `rules.py` | Hand-written baseline |
 | `compare.py` | Compares rules, LLM, ML and ML plus LLM |
+| `failures.py` | Summarises each method's wrong answers |
 | `tune.py` | Compares old and new prompts on training data |
 | `export_gate.py` | Creates the data for the CI gate |
 | `gate.py` | Passes or blocks a model |
