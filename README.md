@@ -128,6 +128,10 @@ python -m evals.make_bad
 python -m evals.gate models\bad.joblib         # should say BLOCKED
 ```
 
+## Docs
+[Architecture](docs/ARCHITECTURE.md) · [Workflow](docs/WORKFLOW.md) · [File guide](docs/FILES.md)
+
+
 ## Stack
 
 Python, FastAPI, DuckDB, scikit-learn, LightGBM, LangGraph, Nemotron (NVIDIA API), MLflow, pytest, ruff, GitHub Actions.
