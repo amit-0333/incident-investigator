@@ -9,3 +9,4 @@
 | 6 | Done | LangGraph agent; ML decides, Nemotron explains; evidence IDs checked |
 | 7 | Done | Of 25: ML 25, rules 23, ML+LLM deciding 11, LLM 9. Prompt guide: 6 -> 8 of 23 on training. Changed design: ML decides |
 | 8 | Done | API, model version, drift check, CI gate green; bad model blocked locally (0.07). Gate uses training incidents |
+| 9 | Done | README, architecture, workflow, file guide, failure analysis, resume points; fresh-copy test skipped, CI used instead |
